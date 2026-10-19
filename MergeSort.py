@@ -1,25 +1,26 @@
-# Divide-and-conquer Merge Sort implementation in Python
+# Divide-and-conquer Merge Sort with ascending/descending order support
 
 class MergeSorter:
     def __init__(self):
         pass
 
-    # Recursively split array and merge sorted halves
-    def sort(self, arr):
+    # Recursively split array using comparator
+    def sort(self, arr, descending=False):
         if len(arr) <= 1:
             return arr[:]
 
         mid = len(arr) // 2
-        left = self.sort(arr[:mid])
-        right = self.sort(arr[mid:])
-        return self._merge(left, right)
+        left = self.sort(arr[:mid], descending)
+        right = self.sort(arr[mid:], descending)
+        return self._merge(left, right, descending)
 
-    # Merge two sorted subarrays into one sorted list
-    def _merge(self, left, right):
+    # Merge sorted halves according to sort direction
+    def _merge(self, left, right, descending):
         merged = []
         i = j = 0
         while i < len(left) and j < len(right):
-            if left[i] <= right[j]:
+            should_take_left = left[i] >= right[j] if descending else left[i] <= right[j]
+            if should_take_left:
                 merged.append(left[i])
                 i += 1
             else:
@@ -30,11 +31,23 @@ class MergeSorter:
         return merged
 
 
+def parse_int_list():
+    while True:
+        raw = input("Enter integers separated by spaces: ").strip().split()
+        if not raw:
+            print("List cannot be empty.")
+            continue
+        try:
+            return [int(item) for item in raw]
+        except ValueError:
+            print("Invalid input. Enter only integers.")
+
+
 def main():
     sorter = MergeSorter()
-    raw = input("Enter space-separated integers: ").strip().split()
-    nums = [int(x) for x in raw]
-    print("Sorted:", sorter.sort(nums))
+    nums = parse_int_list()
+    desc = input("Sort descending? (y/n): ").strip().lower() == "y"
+    print("Sorted result:", sorter.sort(nums, descending=desc))
 
 
 if __name__ == "__main__":
