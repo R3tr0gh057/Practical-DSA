@@ -1,10 +1,14 @@
-# Divide-and-conquer Merge Sort with ascending/descending order support
+# Divide-and-conquer Merge Sort with operation counter and dictionary dispatch
 
 class MergeSorter:
     def __init__(self):
-        pass
+        self.comparisons = 0
 
-    # Recursively split array using comparator
+    # Reset comparison counter before a fresh sort run
+    def reset_stats(self):
+        self.comparisons = 0
+
+    # Recursively split array and return sorted copy
     def sort(self, arr, descending=False):
         if len(arr) <= 1:
             return arr[:]
@@ -14,13 +18,14 @@ class MergeSorter:
         right = self.sort(arr[mid:], descending)
         return self._merge(left, right, descending)
 
-    # Merge sorted halves according to sort direction
+    # Merge two sorted slices while tracking comparisons
     def _merge(self, left, right, descending):
         merged = []
         i = j = 0
         while i < len(left) and j < len(right):
-            should_take_left = left[i] >= right[j] if descending else left[i] <= right[j]
-            if should_take_left:
+            self.comparisons += 1
+            take_left = left[i] >= right[j] if descending else left[i] <= right[j]
+            if take_left:
                 merged.append(left[i])
                 i += 1
             else:
@@ -31,23 +36,49 @@ class MergeSorter:
         return merged
 
 
-def parse_int_list():
+def read_numbers():
     while True:
-        raw = input("Enter integers separated by spaces: ").strip().split()
-        if not raw:
-            print("List cannot be empty.")
+        tokens = input("Enter space-separated integers: ").strip().split()
+        if not tokens:
+            print("Please enter at least one integer.")
             continue
         try:
-            return [int(item) for item in raw]
+            return [int(t) for t in tokens]
         except ValueError:
-            print("Invalid input. Enter only integers.")
+            print("Invalid token found. Enter valid integers only.")
+
+
+def handle_asc(sorter):
+    nums = read_numbers()
+    sorter.reset_stats()
+    result = sorter.sort(nums, descending=False)
+    print(f"Ascending: {result} (comparisons: {sorter.comparisons})")
+
+
+def handle_desc(sorter):
+    nums = read_numbers()
+    sorter.reset_stats()
+    result = sorter.sort(nums, descending=True)
+    print(f"Descending: {result} (comparisons: {sorter.comparisons})")
 
 
 def main():
     sorter = MergeSorter()
-    nums = parse_int_list()
-    desc = input("Sort descending? (y/n): ").strip().lower() == "y"
-    print("Sorted result:", sorter.sort(nums, descending=desc))
+    # Dictionary dispatch for clean command routing
+    dispatcher = {
+        "asc": handle_asc,
+        "desc": handle_desc,
+    }
+
+    while True:
+        cmd = input("\nEnter command (asc/desc/exit): ").strip().lower()
+        if cmd == "exit":
+            print("Exiting program.")
+            break
+        if cmd in dispatcher:
+            dispatcher[cmd](sorter)
+        else:
+            print("Unknown command.")
 
 
 if __name__ == "__main__":
