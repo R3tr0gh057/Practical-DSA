@@ -1,4 +1,4 @@
-# Binary Search Tree implementation with search, min/max, and traversals
+# Binary Search Tree interactive CLI using dictionary dispatch
 
 class TreeNode:
     def __init__(self, key):
@@ -24,7 +24,7 @@ class BinarySearchTree:
             node.right = self._insert_rec(node.right, key)
         return node
 
-    # Search for a key in BST
+    # Search for a target key iteratively
     def search(self, key):
         curr = self.root
         while curr:
@@ -33,7 +33,7 @@ class BinarySearchTree:
             curr = curr.left if key < curr.key else curr.right
         return False
 
-    # Return minimum key in BST or None if empty
+    # Return minimum key in BST
     def find_min(self):
         if not self.root:
             return None
@@ -42,7 +42,7 @@ class BinarySearchTree:
             curr = curr.left
         return curr.key
 
-    # Inorder traversal (sorted order)
+    # Inorder traversal
     def inorder(self):
         result = []
         self._inorder_rec(self.root, result)
@@ -54,7 +54,7 @@ class BinarySearchTree:
             result.append(node.key)
             self._inorder_rec(node.right, result)
 
-    # Preorder traversal (root-left-right)
+    # Preorder traversal
     def preorder(self):
         result = []
         self._preorder_rec(self.root, result)
@@ -67,14 +67,58 @@ class BinarySearchTree:
             self._preorder_rec(node.right, result)
 
 
+def read_int(prompt):
+    while True:
+        try:
+            return int(input(prompt))
+        except ValueError:
+            print("Invalid input. Enter an integer.")
+
+
+def cmd_insert(bst):
+    val = read_int("Enter key to insert: ")
+    bst.insert(val)
+    print(f"Inserted {val}.")
+
+
+def cmd_search(bst):
+    val = read_int("Enter key to search: ")
+    print("Found." if bst.search(val) else "Not found.")
+
+
+def cmd_min(bst):
+    minimum = bst.find_min()
+    print("Minimum key:", minimum if minimum is not None else "Tree is empty.")
+
+
+def cmd_inorder(bst):
+    print("Inorder:", bst.inorder())
+
+
+def cmd_preorder(bst):
+    print("Preorder:", bst.preorder())
+
+
 def main():
     bst = BinarySearchTree()
-    for val in [50, 30, 70, 20, 40, 60, 80]:
-        bst.insert(val)
-    print("Inorder:", bst.inorder())
-    print("Preorder:", bst.preorder())
-    print("Min:", bst.find_min())
-    print("Contains 40:", bst.search(40))
+    # Map CLI commands to handler functions
+    dispatcher = {
+        "insert": cmd_insert,
+        "search": cmd_search,
+        "min": cmd_min,
+        "inorder": cmd_inorder,
+        "preorder": cmd_preorder,
+    }
+
+    while True:
+        op = input("\nOperation (insert/search/min/inorder/preorder/exit): ").strip().lower()
+        if op == "exit":
+            print("Exiting program.")
+            break
+        if op in dispatcher:
+            dispatcher[op](bst)
+        else:
+            print("Invalid operation.")
 
 
 if __name__ == "__main__":
