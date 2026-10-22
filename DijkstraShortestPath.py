@@ -1,4 +1,4 @@
-# Weighted graph representation and Dijkstra shortest-path solver with path tracking
+# Weighted graph Dijkstra shortest-path CLI using dictionary dispatch
 
 import heapq
 
@@ -16,17 +16,17 @@ class WeightedGraph:
     # Add edge with non-negative weight
     def add_edge(self, u, v, weight):
         if weight < 0:
-            raise ValueError("Dijkstra requires non-negative edge weights.")
+            raise ValueError("Weight cannot be negative for Dijkstra.")
         self.add_vertex(u)
         self.add_vertex(v)
         self.adj[u].append((v, weight))
         if not self.directed:
             self.adj[v].append((u, weight))
 
-    # Run Dijkstra and return distances plus predecessor map for path recovery
+    # Compute shortest distances and predecessors from start vertex
     def dijkstra(self, start):
         if start not in self.adj:
-            raise KeyError(f"Start node '{start}' not found in graph.")
+            raise KeyError(f"Vertex '{start}' not in graph.")
 
         distances = {node: float("inf") for node in self.adj}
         previous = {node: None for node in self.adj}
@@ -47,7 +47,7 @@ class WeightedGraph:
 
         return distances, previous
 
-    # Reconstruct shortest path from start to target
+    # Reconstruct shortest path and total cost to target
     def get_path(self, start, target):
         distances, previous = self.dijkstra(start)
         if target not in distances or distances[target] == float("inf"):
@@ -62,12 +62,60 @@ class WeightedGraph:
         return distances[target], path
 
 
+def ui_add_edge(graph):
+    u = input("From node: ").strip()
+    v = input("To node: ").strip()
+    try:
+        weight = float(input("Edge weight: ").strip())
+        graph.add_edge(u, v, weight)
+        print("Edge added.")
+    except ValueError as err:
+        print(f"Error: {err}")
+
+
+def ui_distances(graph):
+    start = input("Start node: ").strip()
+    try:
+        distances, _ = graph.dijkstra(start)
+        for node, dist in distances.items():
+            print(f"  {start} -> {node}: {dist}")
+    except KeyError as err:
+        print(f"Error: {err}")
+
+
+def ui_path(graph):
+    start = input("Start node: ").strip()
+    target = input("Target node: ").strip()
+    try:
+        cost, path = graph.get_path(start, target)
+        if not path:
+            print(f"No path from {start} to {target}.")
+        else:
+            print(f"Path: {' -> '.join(path)} | Total cost: {cost}")
+    except KeyError as err:
+        print(f"Error: {err}")
+
+
 def main():
-    g = WeightedGraph(directed=False)
-    for u, v, w in [("A", "B", 4), ("A", "C", 2), ("B", "C", 5), ("B", "D", 10), ("C", "E", 3), ("E", "D", 4)]:
-        g.add_edge(u, v, w)
-    cost, route = g.get_path("A", "D")
-    print(f"Shortest path A -> D: {' -> '.join(route)} (cost: {cost})")
+    directed = input("Directed graph? (y/n): ").strip().lower() == "y"
+    graph = WeightedGraph(directed=directed)
+
+    # Dictionary dispatch maps actions cleanly without long if/elif chains
+    handlers = {
+        "edge": ui_add_edge,
+        "dist": ui_distances,
+        "path": ui_path,
+    }
+
+    while True:
+        cmd = input("\nCommand (edge/dist/path/exit): ").strip().lower()
+        if cmd == "exit":
+            print("Exiting program.")
+            break
+        if cmd in handlers:
+            handlers[cmd](graph)
+        else:
+            print("Invalid command.")
 
 
 if __name__ == "__main__":
