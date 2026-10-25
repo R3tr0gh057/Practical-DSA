@@ -1,4 +1,4 @@
-# Topological sort using Kahn's algorithm with cycle detection reporting
+# Topological sort interactive CLI using dictionary dispatch
 
 from collections import deque
 
@@ -44,17 +44,47 @@ class DirectedGraph:
         return {"vertices": len(self.adj), "edges": edge_count}
 
 
-def main():
-    g = DirectedGraph()
-    for u, v in [("5", "2"), ("5", "0"), ("4", "0"), ("4", "1"), ("2", "3"), ("3", "1")]:
-        g.add_edge(u, v)
+def cmd_edge(graph):
+    u = input("Prerequisite / source node: ").strip()
+    v = input("Dependent / target node: ").strip()
+    if not u or not v:
+        print("Both nodes must be non-empty.")
+        return
+    graph.add_edge(u, v)
+    print(f"Added edge {u} -> {v}.")
 
-    has_cycle, order = g.sort_with_cycle_check()
-    print("Graph summary:", g.summary())
+
+def cmd_sort(graph):
+    has_cycle, order = graph.sort_with_cycle_check()
     if has_cycle:
-        print("Cycle detected; topological sort not possible.")
+        print("Cycle detected: graph is not a DAG.")
     else:
-        print("Valid topological order:", " -> ".join(order))
+        print("Topological order:", " -> ".join(order))
+
+
+def cmd_info(graph):
+    info = graph.summary()
+    print(f"Vertices: {info['vertices']} | Edges: {info['edges']}")
+
+
+def main():
+    graph = DirectedGraph()
+    # Dictionary dispatch for clean command handling
+    dispatcher = {
+        "edge": cmd_edge,
+        "sort": cmd_sort,
+        "info": cmd_info,
+    }
+
+    while True:
+        cmd = input("\nCommand (edge/sort/info/exit): ").strip().lower()
+        if cmd == "exit":
+            print("Exiting program.")
+            break
+        if cmd in dispatcher:
+            dispatcher[cmd](graph)
+        else:
+            print("Invalid command.")
 
 
 if __name__ == "__main__":
