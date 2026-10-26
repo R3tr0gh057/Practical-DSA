@@ -1,4 +1,4 @@
-# Segment Tree with point set, delta update, and range sum queries
+# Segment Tree interactive CLI using dictionary dispatch
 
 class SegmentTree:
     def __init__(self, arr):
@@ -68,11 +68,80 @@ class SegmentTree:
             raise IndexError(f"Invalid range [{l}, {r}] for size {self.n}.")
 
 
+def read_int(prompt):
+    while True:
+        try:
+            return int(input(prompt))
+        except ValueError:
+            print("Invalid input. Enter an integer.")
+
+
+def parse_initial_array():
+    while True:
+        tokens = input("Enter space-separated integers for base array: ").strip().split()
+        if not tokens:
+            print("Array cannot be empty.")
+            continue
+        try:
+            return [int(t) for t in tokens]
+        except ValueError:
+            print("Enter valid integers only.")
+
+
+def handle_query(st):
+    try:
+        l = read_int("Left index (l): ")
+        r = read_int("Right index (r): ")
+        print(f"Sum [{l}, {r}] = {st.range_sum(l, r)}")
+    except IndexError as err:
+        print(f"Error: {err}")
+
+
+def handle_set(st):
+    try:
+        idx = read_int("Target index: ")
+        val = read_int("New value: ")
+        st.set_value(idx, val)
+        print(f"Updated index {idx} to {val}.")
+    except IndexError as err:
+        print(f"Error: {err}")
+
+
+def handle_delta(st):
+    try:
+        idx = read_int("Target index: ")
+        delta = read_int("Delta value to add: ")
+        st.add_delta(idx, delta)
+        print(f"Added {delta} at index {idx}.")
+    except IndexError as err:
+        print(f"Error: {err}")
+
+
+def handle_total(st):
+    print("Total array sum:", st.total_sum())
+
+
 def main():
-    st = SegmentTree([2, 4, 6, 8, 10])
-    st.add_delta(2, 4)
-    print("Range [1, 3]:", st.range_sum(1, 3))
-    print("Total sum:", st.total_sum())
+    arr = parse_initial_array()
+    st = SegmentTree(arr)
+
+    # Dictionary dispatch for clean command routing
+    actions = {
+        "query": handle_query,
+        "set": handle_set,
+        "delta": handle_delta,
+        "total": handle_total,
+    }
+
+    while True:
+        cmd = input("\nCommand (query/set/delta/total/exit): ").strip().lower()
+        if cmd == "exit":
+            print("Exiting program.")
+            break
+        if cmd in actions:
+            actions[cmd](st)
+        else:
+            print("Invalid command.")
 
 
 if __name__ == "__main__":
