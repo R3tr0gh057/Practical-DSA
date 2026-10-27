@@ -1,40 +1,68 @@
-# Bellman-Ford shortest path algorithm supporting negative edge weights
+# Bellman-Ford shortest path algorithm with negative cycle detection and path recovery
 
 class BellmanFordGraph:
     def __init__(self, vertices):
-        # Store vertex list and directed weighted edges as (u, v, weight)
         self.vertices = list(vertices)
         self.edges = []
 
-    # Add directed edge from u to v with given weight
+    # Add directed weighted edge u -> v
     def add_edge(self, u, v, weight):
         if u not in self.vertices or v not in self.vertices:
             raise KeyError("Both vertices must exist in the graph.")
         self.edges.append((u, v, weight))
 
-    # Relax all edges V - 1 times to compute shortest distances
-    def shortest_paths(self, source):
+    # Run relaxation and check Vth pass for negative-weight cycles
+    def solve(self, source):
         if source not in self.vertices:
             raise KeyError(f"Source vertex '{source}' not found.")
 
         dist = {v: float("inf") for v in self.vertices}
+        parent = {v: None for v in self.vertices}
         dist[source] = 0
 
         for _ in range(len(self.vertices) - 1):
+            updated = False
             for u, v, w in self.edges:
                 if dist[u] != float("inf") and dist[u] + w < dist[v]:
                     dist[v] = dist[u] + w
+                    parent[v] = u
+                    updated = True
+            if not updated:
+                break
 
-        return dist
+        has_negative_cycle = False
+        for u, v, w in self.edges:
+            if dist[u] != float("inf") and dist[u] + w < dist[v]:
+                has_negative_cycle = True
+                break
+
+        return has_negative_cycle, dist, parent
+
+    # Reconstruct shortest path from source to target if no negative cycle affects reachability
+    def reconstruct_path(self, parent, dist, target):
+        if target not in dist or dist[target] == float("inf"):
+            return []
+
+        path = []
+        curr = target
+        while curr is not None:
+            path.append(curr)
+            curr = parent[curr]
+        path.reverse()
+        return path
 
 
 def main():
-    g = BellmanFordGraph(["A", "B", "C", "D"])
-    g.add_edge("A", "B", 4)
-    g.add_edge("A", "C", 5)
-    g.add_edge("C", "B", -3)
-    g.add_edge("B", "D", 2)
-    print("Distances from A:", g.shortest_paths("A"))
+    g = BellmanFordGraph(["0", "1", "2", "3"])
+    g.add_edge("0", "1", 1)
+    g.add_edge("1", "2", 3)
+    g.add_edge("2", "3", 2)
+    g.add_edge("1", "3", 7)
+
+    neg_cycle, dist, parent = g.solve("0")
+    print("Negative cycle:", neg_cycle)
+    print("Distances:", dist)
+    print("Path 0 -> 3:", " -> ".join(g.reconstruct_path(parent, dist, "3")))
 
 
 if __name__ == "__main__":
