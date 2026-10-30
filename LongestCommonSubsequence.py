@@ -1,10 +1,10 @@
-# Longest Common Subsequence (LCS) with string reconstruction and space optimization
+# Longest Common Subsequence (LCS) interactive CLI using dictionary dispatch
 
 class LCSSolver:
     def __init__(self):
         pass
 
-    # Build full DP matrix for sequence reconstruction
+    # Build DP matrix for sequence reconstruction
     def _build_table(self, s1, s2):
         m, n = len(s1), len(s2)
         dp = [[0] * (n + 1) for _ in range(m + 1)]
@@ -17,8 +17,8 @@ class LCSSolver:
                     dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])
         return dp
 
-    # Space-optimized LCS length calculation using 1D rolling row
-    def lcs_length_fast(self, s1, s2):
+    # Space-optimized LCS length computation
+    def lcs_length(self, s1, s2):
         if len(s1) < len(s2):
             s1, s2 = s2, s1
 
@@ -33,8 +33,8 @@ class LCSSolver:
             prev = curr
         return prev[-1]
 
-    # Backtrack through DP table to return one actual LCS string
-    def lcs_string(self, s1, s2):
+    # Reconstruct an LCS string from the DP table
+    def lcs_sequence(self, s1, s2):
         dp = self._build_table(s1, s2)
         i, j = len(s1), len(s2)
         chars = []
@@ -53,11 +53,40 @@ class LCSSolver:
         return "".join(chars)
 
 
+def prompt_pair():
+    s1 = input("Enter first string: ")
+    s2 = input("Enter second string: ")
+    return s1, s2
+
+
+def run_length(solver):
+    s1, s2 = prompt_pair()
+    print("LCS length:", solver.lcs_length(s1, s2))
+
+
+def run_sequence(solver):
+    s1, s2 = prompt_pair()
+    seq = solver.lcs_sequence(s1, s2)
+    print(f"LCS sequence: '{seq}' (length: {len(seq)})")
+
+
 def main():
     solver = LCSSolver()
-    a, b = "aggtab", "gxtxayb"
-    print("Length:", solver.lcs_length_fast(a, b))
-    print("Sequence:", solver.lcs_string(a, b))
+    # Dictionary dispatch for clean command routing
+    dispatcher = {
+        "length": run_length,
+        "seq": run_sequence,
+    }
+
+    while True:
+        cmd = input("\nOperation (length/seq/exit): ").strip().lower()
+        if cmd == "exit":
+            print("Exiting program.")
+            break
+        if cmd in dispatcher:
+            dispatcher[cmd](solver)
+        else:
+            print("Invalid operation.")
 
 
 if __name__ == "__main__":
