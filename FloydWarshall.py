@@ -1,7 +1,9 @@
-# Floyd-Warshall all-pairs shortest path solver with full path reconstruction
+# Floyd-Warshall solver with negative-cycle check and path reconstruction
 
 class FloydWarshallSolver:
     def __init__(self, vertices):
+        if not vertices:
+            raise ValueError("At least one vertex is required.")
         self.vertices = list(dict.fromkeys(vertices))
         self.n = len(self.vertices)
         self.index = {node: idx for idx, node in enumerate(self.vertices)}
@@ -21,7 +23,7 @@ class FloydWarshallSolver:
             self.dist[i][j] = weight
             self.next_hop[i][j] = j
 
-    # Run Floyd-Warshall and return distance and next-hop matrices
+    # Run Floyd-Warshall and return distance matrix, next-hop matrix, and cycle flag
     def compute(self):
         dist = [row[:] for row in self.dist]
         nxt = [row[:] for row in self.next_hop]
@@ -38,9 +40,10 @@ class FloydWarshallSolver:
                         dist[i][j] = candidate
                         nxt[i][j] = nxt[i][k]
 
-        return dist, nxt
+        has_negative_cycle = any(dist[i][i] < 0 for i in range(self.n))
+        return has_negative_cycle, dist, nxt
 
-    # Reconstruct shortest path from vertex u to vertex v
+    # Reconstruct shortest path between u and v
     def get_path(self, u, v, dist, nxt):
         if u not in self.index or v not in self.index:
             raise KeyError("Vertex not found in graph.")
@@ -57,14 +60,14 @@ class FloydWarshallSolver:
 
 
 def main():
-    fw = FloydWarshallSolver(["A", "B", "C", "D"])
-    fw.add_edge("A", "B", 5)
-    fw.add_edge("B", "C", 3)
-    fw.add_edge("A", "D", 15)
-    fw.add_edge("C", "D", 1)
+    fw = FloydWarshallSolver(["1", "2", "3"])
+    fw.add_edge("1", "2", 2)
+    fw.add_edge("2", "3", -5)
+    fw.add_edge("3", "1", 1)
 
-    dist, nxt = fw.compute()
-    print("Shortest path A -> D:", " -> ".join(fw.get_path("A", "D", dist, nxt)))
+    neg_cycle, dist, _ = fw.compute()
+    print("Negative cycle detected:", neg_cycle)
+    print("Diagonal values:", [dist[i][i] for i in range(fw.n)])
 
 
 if __name__ == "__main__":
