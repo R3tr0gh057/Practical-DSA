@@ -1,4 +1,4 @@
-# Floyd-Warshall solver with negative-cycle check and path reconstruction
+# Floyd-Warshall all-pairs shortest path CLI using dictionary dispatch
 
 class FloydWarshallSolver:
     def __init__(self, vertices):
@@ -23,7 +23,7 @@ class FloydWarshallSolver:
             self.dist[i][j] = weight
             self.next_hop[i][j] = j
 
-    # Run Floyd-Warshall and return distance matrix, next-hop matrix, and cycle flag
+    # Run Floyd-Warshall and return (has_negative_cycle, dist, next_hop)
     def compute(self):
         dist = [row[:] for row in self.dist]
         nxt = [row[:] for row in self.next_hop]
@@ -43,7 +43,7 @@ class FloydWarshallSolver:
         has_negative_cycle = any(dist[i][i] < 0 for i in range(self.n))
         return has_negative_cycle, dist, nxt
 
-    # Reconstruct shortest path between u and v
+    # Reconstruct shortest path from u to v
     def get_path(self, u, v, dist, nxt):
         if u not in self.index or v not in self.index:
             raise KeyError("Vertex not found in graph.")
@@ -59,15 +59,70 @@ class FloydWarshallSolver:
         return path
 
 
-def main():
-    fw = FloydWarshallSolver(["1", "2", "3"])
-    fw.add_edge("1", "2", 2)
-    fw.add_edge("2", "3", -5)
-    fw.add_edge("3", "1", 1)
+def cmd_edge(solver):
+    u = input("From vertex: ").strip()
+    v = input("To vertex: ").strip()
+    try:
+        weight = float(input("Edge weight: ").strip())
+        solver.add_edge(u, v, weight)
+        print(f"Edge {u} -> {v} set to {weight}.")
+    except (KeyError, ValueError) as err:
+        print(f"Error: {err}")
 
-    neg_cycle, dist, _ = fw.compute()
-    print("Negative cycle detected:", neg_cycle)
-    print("Diagonal values:", [dist[i][i] for i in range(fw.n)])
+
+def cmd_matrix(solver):
+    neg_cycle, dist, _ = solver.compute()
+    if neg_cycle:
+        print("Warning: Negative cycle present in graph.")
+    header = "     " + " ".join(f"{v:>7}" for v in solver.vertices)
+    print(header)
+    for r_idx, row in enumerate(dist):
+        formatted = " ".join(f"{val:>7}" if val != float("inf") else f"{'INF':>7}" for val in row)
+        print(f"{solver.vertices[r_idx]:<4} {formatted}")
+
+
+def cmd_path(solver):
+    u = input("Source vertex: ").strip()
+    v = input("Target vertex: ").strip()
+    try:
+        neg_cycle, dist, nxt = solver.compute()
+        if neg_cycle:
+            print("Warning: Negative cycle present in graph.")
+        path = solver.get_path(u, v, dist, nxt)
+        cost = dist[solver.index[u]][solver.index[v]]
+        if not path:
+            print(f"No path from {u} to {v}.")
+        else:
+            print(f"Path: {' -> '.join(path)} | Cost: {cost}")
+    except KeyError as err:
+        print(f"Error: {err}")
+
+
+def main():
+    while True:
+        nodes = input("Enter space-separated vertices: ").strip().split()
+        try:
+            solver = FloydWarshallSolver(nodes)
+            break
+        except ValueError as err:
+            print(f"Error: {err}")
+
+    # Dictionary dispatch for clean command routing
+    actions = {
+        "edge": cmd_edge,
+        "matrix": cmd_matrix,
+        "path": cmd_path,
+    }
+
+    while True:
+        cmd = input("\nCommand (edge/matrix/path/exit): ").strip().lower()
+        if cmd == "exit":
+            print("Exiting program.")
+            break
+        if cmd in actions:
+            actions[cmd](solver)
+        else:
+            print("Invalid command.")
 
 
 if __name__ == "__main__":
