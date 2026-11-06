@@ -24,7 +24,7 @@ class queue:
         if not self.items:
             print("queue is empty.")
         else:
-            return self.items[-1]
+            return self.items[0]
 
     # Display operation to print the entire queue
     def display(self):
