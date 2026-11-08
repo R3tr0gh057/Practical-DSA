@@ -1,4 +1,4 @@
-# Levenshtein Edit Distance with operation trace and rolling-row space optimization
+# Levenshtein Edit Distance interactive CLI using dictionary dispatch
 
 class EditDistanceSolver:
     def __init__(self):
@@ -26,8 +26,8 @@ class EditDistanceSolver:
                     )
         return dp
 
-    # Space-optimized distance calculation using two rows
-    def fast_distance(self, word1, word2):
+    # Space-optimized edit distance computation
+    def min_distance(self, word1, word2):
         if len(word1) < len(word2):
             word1, word2 = word2, word1
 
@@ -42,7 +42,7 @@ class EditDistanceSolver:
             prev = curr
         return prev[-1]
 
-    # Backtrack through DP matrix to list concrete edit steps
+    # Reconstruct sequence of edit operations
     def explain_edits(self, word1, word2):
         dp = self._build_dp(word1, word2)
         i, j = len(word1), len(word2)
@@ -53,26 +53,56 @@ class EditDistanceSolver:
                 i -= 1
                 j -= 1
             elif i > 0 and j > 0 and dp[i][j] == dp[i - 1][j - 1] + 1:
-                steps.append(f"Replace '{word1[i - 1]}' with '{word2[j - 1]}' at pos {i - 1}")
+                steps.append(f"Replace '{word1[i - 1]}' with '{word2[j - 1]}' at index {i - 1}")
                 i -= 1
                 j -= 1
             elif j > 0 and dp[i][j] == dp[i][j - 1] + 1:
-                steps.append(f"Insert '{word2[j - 1]}' at pos {i}")
+                steps.append(f"Insert '{word2[j - 1]}' at index {i}")
                 j -= 1
             elif i > 0 and dp[i][j] == dp[i - 1][j] + 1:
-                steps.append(f"Delete '{word1[i - 1]}' at pos {i - 1}")
+                steps.append(f"Delete '{word1[i - 1]}' at index {i - 1}")
                 i -= 1
 
         steps.reverse()
         return steps
 
 
+def read_strings():
+    first = input("Enter source string: ")
+    second = input("Enter target string: ")
+    return first, second
+
+
+def op_distance(solver):
+    w1, w2 = read_strings()
+    print("Minimum edit distance:", solver.min_distance(w1, w2))
+
+
+def op_steps(solver):
+    w1, w2 = read_strings()
+    steps = solver.explain_edits(w1, w2)
+    print(f"Total operations ({len(steps)}):")
+    for step in steps:
+        print(f"  - {step}")
+
+
 def main():
     solver = EditDistanceSolver()
-    a, b = "intention", "execution"
-    print("Distance:", solver.fast_distance(a, b))
-    for step in solver.explain_edits(a, b):
-        print(" ", step)
+    # Dictionary dispatch for clean command routing
+    actions = {
+        "dist": op_distance,
+        "steps": op_steps,
+    }
+
+    while True:
+        cmd = input("\nCommand (dist/steps/exit): ").strip().lower()
+        if cmd == "exit":
+            print("Exiting program.")
+            break
+        if cmd in actions:
+            actions[cmd](solver)
+        else:
+            print("Invalid command.")
 
 
 if __name__ == "__main__":
