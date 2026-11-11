@@ -1,4 +1,4 @@
-# Selection Sort implementation finding minimum/maximum per pass
+# Selection Sort interactive CLI using dictionary dispatch
 
 class SelectionSorter:
     def __init__(self):
@@ -10,7 +10,7 @@ class SelectionSorter:
         self.comparisons = 0
         self.swaps = 0
 
-    # Sort a copy of input list in ascending or descending order
+    # Sort a copy of input list
     def sort(self, arr, descending=False):
         data = arr[:]
         self.reset_stats()
@@ -31,10 +31,47 @@ class SelectionSorter:
         return data
 
 
+def read_int_list():
+    while True:
+        tokens = input("Enter space-separated integers: ").strip().split()
+        if not tokens:
+            print("Enter at least one integer.")
+            continue
+        try:
+            return [int(t) for t in tokens]
+        except ValueError:
+            print("Invalid input. Enter integers only.")
+
+
+def run_asc(sorter):
+    nums = read_int_list()
+    res = sorter.sort(nums, descending=False)
+    print(f"Ascending: {res} | Comparisons: {sorter.comparisons} | Swaps: {sorter.swaps}")
+
+
+def run_desc(sorter):
+    nums = read_int_list()
+    res = sorter.sort(nums, descending=True)
+    print(f"Descending: {res} | Comparisons: {sorter.comparisons} | Swaps: {sorter.swaps}")
+
+
 def main():
     sorter = SelectionSorter()
-    nums = [64, 25, 12, 22, 11]
-    print("Sorted:", sorter.sort(nums))
+    # Dictionary dispatch for clean command routing
+    actions = {
+        "asc": run_asc,
+        "desc": run_desc,
+    }
+
+    while True:
+        cmd = input("\nSort order (asc/desc/exit): ").strip().lower()
+        if cmd == "exit":
+            print("Exiting program.")
+            break
+        if cmd in actions:
+            actions[cmd](sorter)
+        else:
+            print("Invalid command.")
 
 
 if __name__ == "__main__":
