@@ -1,4 +1,4 @@
-# LSD Radix Sort supporting negative, zero, and positive integers
+# LSD Radix Sort interactive CLI using dictionary dispatch
 
 class RadixSorter:
     def __init__(self, base=10):
@@ -6,7 +6,7 @@ class RadixSorter:
             raise ValueError("Radix base must be at least 2.")
         self.base = base
 
-    # Sort any list of integers by splitting negatives and non-negatives
+    # Sort any integers (positive, zero, negative)
     def sort(self, nums):
         if len(nums) <= 1:
             return nums[:]
@@ -18,7 +18,7 @@ class RadixSorter:
         sorted_pos = self._sort_non_negative(non_negatives)
         return sorted_neg + sorted_pos
 
-    # Sort non-negative integers digit by digit
+    # Sort non-negative integers via digit passes
     def _sort_non_negative(self, nums):
         if len(nums) <= 1:
             return nums[:]
@@ -33,7 +33,7 @@ class RadixSorter:
 
         return arr
 
-    # Stable digit pass using buckets
+    # Stable pass on current digit place
     def _counting_sort_by_digit(self, arr, exp):
         buckets = [[] for _ in range(self.base)]
         for num in arr:
@@ -46,10 +46,49 @@ class RadixSorter:
         return result
 
 
+def read_int_list():
+    while True:
+        tokens = input("Enter space-separated integers: ").strip().split()
+        if not tokens:
+            print("Enter at least one integer.")
+            continue
+        try:
+            return [int(t) for t in tokens]
+        except ValueError:
+            print("Invalid input. Enter integers only.")
+
+
+def cmd_sort(sorter):
+    nums = read_int_list()
+    print("Sorted result:", sorter.sort(nums))
+
+
+def cmd_base(sorter):
+    try:
+        new_base = int(input("Enter new radix base (>= 2): ").strip())
+        sorter.base = RadixSorter(new_base).base
+        print(f"Radix base updated to {sorter.base}.")
+    except ValueError as err:
+        print(f"Error: {err}")
+
+
 def main():
-    sorter = RadixSorter()
-    sample = [329, -457, 657, 0, -436, 839, 436, 720, 355, -29]
-    print("Sorted (with negatives):", sorter.sort(sample))
+    sorter = RadixSorter(base=10)
+    # Dictionary dispatch for clean command routing
+    dispatcher = {
+        "sort": cmd_sort,
+        "base": cmd_base,
+    }
+
+    while True:
+        cmd = input("\nCommand (sort/base/exit): ").strip().lower()
+        if cmd == "exit":
+            print("Exiting program.")
+            break
+        if cmd in dispatcher:
+            dispatcher[cmd](sorter)
+        else:
+            print("Invalid command.")
 
 
 if __name__ == "__main__":
