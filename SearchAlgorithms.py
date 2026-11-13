@@ -1,4 +1,4 @@
-# Search utilities covering linear search and rotated sorted array queries
+# Search utilities interactive CLI using dictionary dispatch
 
 class SearchEngine:
     def __init__(self):
@@ -54,11 +54,66 @@ class SearchEngine:
         return -1
 
 
+def read_int_list():
+    while True:
+        tokens = input("Enter space-separated integers: ").strip().split()
+        if not tokens:
+            print("Enter at least one integer.")
+            continue
+        try:
+            return [int(t) for t in tokens]
+        except ValueError:
+            print("Invalid input. Enter integers only.")
+
+
+def read_target():
+    while True:
+        try:
+            return int(input("Enter target value: ").strip())
+        except ValueError:
+            print("Invalid target. Enter an integer.")
+
+
+def op_linear(engine):
+    arr = read_int_list()
+    target = read_target()
+    first = engine.linear_search_first(arr, target)
+    all_idx = engine.linear_search_all(arr, target)
+    print(f"First index: {first} | All indices: {all_idx}")
+
+
+def op_rot_min(engine):
+    arr = read_int_list()
+    try:
+        print("Rotated array minimum:", engine.find_min_rotated(arr))
+    except ValueError as err:
+        print(f"Error: {err}")
+
+
+def op_rot_search(engine):
+    arr = read_int_list()
+    target = read_target()
+    print("Target index (-1 if absent):", engine.search_rotated(arr, target))
+
+
 def main():
     engine = SearchEngine()
-    rotated = [4, 5, 6, 7, 0, 1, 2]
-    print("Minimum in rotated array:", engine.find_min_rotated(rotated))
-    print("Index of 0 in rotated array:", engine.search_rotated(rotated, 0))
+    # Dictionary dispatch for clean command routing
+    actions = {
+        "linear": op_linear,
+        "rot_min": op_rot_min,
+        "rot_search": op_rot_search,
+    }
+
+    while True:
+        cmd = input("\nSearch mode (linear/rot_min/rot_search/exit): ").strip().lower()
+        if cmd == "exit":
+            print("Exiting program.")
+            break
+        if cmd in actions:
+            actions[cmd](engine)
+        else:
+            print("Invalid mode.")
 
 
 if __name__ == "__main__":
