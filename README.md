@@ -1,10 +1,47 @@
 # Practical-DSA
-Real-world applications of Data Structures and Algorithms implemented primarily in Python, with performance-critical scripts in C++. Focused on system design context, trade-offs, and the why behind every technical choice.
 
-## Stack.py: An interactive and efficient stack implementation using python
-### Key Paradigms & Efficiency Highlights
+Real-world applications of Data Structures and Algorithms implemented primarily in Python, with performance-critical modules in C++. Built around system design trade-offs, operational complexity, and the *why* behind every implementation choice rather than boilerplate textbook snippets.
 
-* **O(1) Dynamic Operations:** Uses Python's built-in dynamic list methods (`append` and `pop`) operating strictly at the end of the array, preventing memory-shifting overhead ($O(N)$) associated with front insertions.
-* **Command Pattern via Dispatcher:** Implemented a functional dictionary dispatcher mapping user input commands directly to stack methods, achieving $O(1)$ command routing while avoiding rigid `if-elif-else` control flow blocks.
-* **Encapsulated Class Architecture:** Encapsulates internal stack state (`items`, `size`) into a modular, reusable object-oriented class instance equipped with strict capacity bounds checking (`isfull` and `isempty`).
-* **Robust Input Sanitization:** Includes defensive error handling using a `try-except` retry loop to validate stack sizing before allocation.
+## Design Philosophy
+
+- **First-Principles & Trade-Offs:** Prioritizes time/space complexity, data layout, and failure modes over rote academic templates.
+- **Modular & Reusable:** Encapsulates state inside classes and functions with `if __name__ == "__main__":` guards so modules can be imported cleanly or run as interactive CLIs.
+- **Dictionary Dispatch Over Rigid Branching:** Routes CLI commands and modes through lookup dictionaries instead of repetitive `if-elif-else` ladders.
+- **Defensive Input Handling:** Validates boundaries, types, and edge cases early so interactive runs fail loudly and predictably.
+
+## Repository Structure
+
+```text
+Practical-DSA/
+ÃÄÄ linear_structures/     # Stacks, queues, and bracket/sequence validation
+ÃÄÄ searching/             # Linear and rotated-array search utilities
+ÃÄÄ sorting/               # Comparison, distribution, and divide-and-conquer sorts
+ÃÄÄ trees/                 # BSTs, prefix tries, and range-query segment trees
+ÃÄÄ graphs/                # Disjoint sets, topological ordering, and shortest paths
+ÃÄÄ dynamic_programming/   # Memoized/tabulated optimization and sequence problems
+ÃÄÄ misc/                  # Multi-utility math and string operation modules
+ÃÄÄ LICENSE
+ÀÄÄ README.md
+```
+
+## Category Overview
+
+| Folder | Focus Areas |
+| :--- | :--- |
+| `linear_structures/` | LIFO/FIFO mechanics, capacity bounds, and stack-based syntax checks |
+| `searching/` | Sequential scans, index lookups, and binary search on rotated ranges |
+| `sorting/` | Partitioning, merging, digit-bucket passes, and swap/comparison trade-offs |
+| `trees/` | Ordered search trees, prefix autocomplete/lookups, and interval sum/updates |
+| `graphs/` | Union-Find connectivity, DAG ordering, and single/all-pairs shortest paths |
+| `dynamic_programming/` | Optimal substructure, state transitions, path/slice recovery, and space reduction |
+| `misc/` | Encapsulated utility classes with dictionary-dispatched CLI workflows |
+
+## Usage
+
+Run any module directly from the repository root:
+
+```bash
+python <category>/<ScriptName>.py
+```
+
+For implementation details, time/space complexity notes, and per-script breakdowns, check the `README.md` inside each category folder.
