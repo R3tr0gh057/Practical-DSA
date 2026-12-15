@@ -13,15 +13,15 @@ Real-world applications of Data Structures and Algorithms implemented primarily 
 
 ```text
 Practical-DSA/
-ÃÄÄ linear_structures/     # Stacks, queues, and bracket/sequence validation
-ÃÄÄ searching/             # Linear and rotated-array search utilities
-ÃÄÄ sorting/               # Comparison, distribution, and divide-and-conquer sorts
-ÃÄÄ trees/                 # BSTs, prefix tries, and range-query segment trees
-ÃÄÄ graphs/                # Disjoint sets, topological ordering, and shortest paths
-ÃÄÄ dynamic_programming/   # Memoized/tabulated optimization and sequence problems
-ÃÄÄ misc/                  # Multi-utility math and string operation modules
-ÃÄÄ LICENSE
-ÀÄÄ README.md
+--- linear_structures/     # Stacks, queues, and bracket/sequence validation
+--- searching/             # Linear and rotated-array search utilities
+--- sorting/               # Comparison, distribution, and divide-and-conquer sorts
+--- trees/                 # BSTs, prefix tries, and range-query segment trees
+--- graphs/                # Disjoint sets, topological ordering, and shortest paths
+--- dynamic_programming/   # Memoized/tabulated optimization and sequence problems
+--- misc/                  # Multi-utility math and string operation modules
+--- LICENSE
+--- README.md
 ```
 
 ## Category Overview
